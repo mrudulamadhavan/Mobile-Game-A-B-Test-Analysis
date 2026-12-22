@@ -3,6 +3,7 @@ import pandas as pd, streamlit as st
 from scipy import stats
 from statsmodels.stats.proportion import proportions_ztest, confint_proportions_2indep, proportion_effectsize
 from statsmodels.stats.power import NormalIndPower
+import altair as alt
 
 st.set_page_config(page_title="Cookie Cats A/B Test", layout="wide")
 
@@ -39,7 +40,16 @@ srm = stats.chisquare([nc, nt]).pvalue
 if srm < 0.01:
     st.warning(f"Possible sample ratio mismatch (p = {srm:.4f}, assuming a 50/50 split). Check assignment.")
 
-st.bar_chart(pd.DataFrame({"Retention (%)": [pc * 100, pt * 100]}, index=["gate_30", "gate_40"]))
+chart = pd.DataFrame({"Group": ["gate_30", "gate_40"],
+                      "Retention (%)": [pc * 100, pt * 100]})
+
+st.altair_chart(
+    alt.Chart(chart).mark_bar().encode(
+        x=alt.X("Group:N", title=None, axis=alt.Axis(labelAngle=0)),
+        y="Retention (%):Q",
+    ),
+    use_container_width=True,
+)
 
 st.subheader("Sample size calculator")
 x, y = st.columns(2)
